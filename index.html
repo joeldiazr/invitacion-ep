@@ -59,7 +59,7 @@ button, input { font: inherit; color: inherit; }
 }
 
 .tarjeta {
-  --w: min(86vw, calc((100dvh - 190px) * 5 / 8), 430px);
+  --w: min(86vw, calc((100dvh - 235px) * 5 / 8), 430px);
   position: relative; width: var(--w); aspect-ratio: 5 / 8;
   border-radius: calc(var(--w) * .05);
   overflow: hidden; isolation: isolate;
@@ -301,6 +301,14 @@ button, input { font: inherit; color: inherit; }
 .modos button { border: 0; background: none; padding: 8px 16px; border-radius: 999px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ceniza); cursor: pointer; }
 .modos button[aria-pressed="true"] { background: linear-gradient(#f6dfa3, #c99a4a); color: #1a0d05; }
 .modos button:focus-visible, .abrir:focus-visible, .cambiar:focus-visible { outline: 2px solid var(--oro); outline-offset: 3px; }
+.descargar {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid rgb(226 189 114 / .4); background: rgb(10 4 5 / .3); border-radius: 999px;
+  padding: 9px 18px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #f6dfa3; cursor: pointer;
+}
+.descargar svg { width: 14px; height: 14px; }
+.descargar:disabled { opacity: .6; cursor: progress; }
+.descargar:focus-visible { outline: 2px solid var(--oro); outline-offset: 3px; }
 .aviso { min-height: 1.4em; font-size: 11px; color: var(--ceniza); text-align: center; letter-spacing: .06em; max-width: 34ch; line-height: 1.5; }
 
 /* ---------- Portada (pide el nombre y el permiso del sensor en iPhone) ---------- */
@@ -459,6 +467,10 @@ button, input { font: inherit; color: inherit; }
       <button id="modo-mundos" aria-pressed="true">Tres mundos</button>
       <button id="modo-holo" aria-pressed="false">Holograma</button>
     </div>
+    <button class="descargar" id="descargar" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
+      <span>Descargar invitación</span>
+    </button>
     <div class="aviso" id="aviso" aria-live="polite"></div>
   </div>
 </main>
@@ -731,6 +743,171 @@ $("#entrada").addEventListener("submit", async (e) => {
   }
   // Si en 1,5 s no llega ninguna lectura, el equipo no tiene giroscopio (o el navegador lo bloquea)
   setTimeout(() => { if (!conSensor) sinSensor(); }, 1500);
+});
+
+/* ======== Descargar la invitación (versión holograma) en PNG ========
+   Se dibuja en un canvas de 1080×1728 (la misma proporción 5:8 de la tarjeta) con el nombre del invitado.
+   En celulares se abre el menú de compartir (para "Guardar imagen"); en computador se descarga el archivo. */
+const PNG_ANCHO = 1080, PNG_ALTO = 1728;
+const cargarImg = (src) => new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = src; });
+
+function espaciado(g, texto, x, y, sep, alin) {
+  const letras = [...texto], anchos = letras.map((c) => g.measureText(c).width);
+  const total = anchos.reduce((a, b) => a + b, 0) + sep * (letras.length - 1);
+  let cx = alin === "center" ? x - total / 2 : alin === "right" ? x - total : x;
+  g.textAlign = "left";
+  letras.forEach((c, i) => { g.fillText(c, cx, y); cx += anchos[i] + sep; });
+}
+function redondeado(g, x, y, w, h, r) {
+  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+function oroVertical(g, y0, y1) {
+  const o = g.createLinearGradient(0, y0, 0, y1);
+  [[0, "#fff6dc"], [.34, "#f1d08a"], [.52, "#a87a35"], [.68, "#f6dfa3"], [1, "#7d5522"]].forEach(([p, c]) => o.addColorStop(p, c));
+  return o;
+}
+
+async function dibujarPNG() {
+  const W = PNG_ANCHO, H = PNG_ALTO, w = W;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const g = cv.getContext("2d");
+  await Promise.all(['400 100px "Taylor Gothic"', '500 40px "Cormorant SC"', '700 40px "Cormorant SC"', '400 30px "IBM Plex Mono"', '500 30px "IBM Plex Mono"']
+    .map((f) => document.fonts.load(f).catch(() => {})));
+  const [torre, portada] = await Promise.all([cargarImg("img/torre-fondo.webp"), cargarImg("img/portada.webp")]);
+  const n = leerNombre();
+  const padX = w * .07, padY = w * .065;
+
+  g.save();
+  redondeado(g, 0, 0, W, H, w * .05); g.clip();
+
+  // Fondo: la torre ya desenfocada (img/torre-fondo.webp), oscurecida
+  g.drawImage(torre, 0, 0, W, H);
+  g.fillStyle = "rgba(10,4,5,.45)"; g.fillRect(0, 0, W, H);
+  let v = g.createLinearGradient(0, 0, 0, H * .33);
+  v.addColorStop(0, "rgba(10,3,4,.9)"); v.addColorStop(.58, "rgba(10,3,4,.55)"); v.addColorStop(1, "rgba(10,3,4,0)");
+  g.fillStyle = v; g.fillRect(0, 0, W, H * .33);
+  v = g.createLinearGradient(0, H, 0, H * .66);
+  v.addColorStop(0, "rgba(8,5,9,.95)"); v.addColorStop(.5, "rgba(8,5,9,.7)"); v.addColorStop(1, "rgba(8,5,9,0)");
+  g.fillStyle = v; g.fillRect(0, H * .66, W, H * .34);
+
+  // Portada del álbum con su marco
+  const aw = w * .74, ax = (W - aw) / 2, ay = H * .27;
+  g.save();
+  g.shadowColor = "rgba(0,0,0,.9)"; g.shadowBlur = 60; g.shadowOffsetY = 26;
+  g.fillStyle = "rgba(226,189,114,.45)"; g.fillRect(ax - 7, ay - 7, aw + 14, aw + 14);
+  g.restore();
+  g.fillStyle = "rgba(10,4,5,.9)"; g.fillRect(ax - 6, ay - 6, aw + 12, aw + 12);
+  g.fillStyle = "rgba(246,223,163,.75)"; g.fillRect(ax - 1.5, ay - 1.5, aw + 3, aw + 3);
+  g.drawImage(portada, ax, ay, aw, aw);
+  g.save();
+  g.beginPath(); g.rect(ax, ay, aw, aw); g.clip();
+  g.globalCompositeOperation = "soft-light";
+  const brillo = g.createLinearGradient(ax, ay, ax + aw, ay + aw * .6);
+  brillo.addColorStop(.25, "rgba(255,246,220,0)"); brillo.addColorStop(.45, "rgba(255,246,220,.55)");
+  brillo.addColorStop(.52, "rgba(255,220,160,.2)"); brillo.addColorStop(.7, "rgba(255,246,220,0)");
+  g.fillStyle = brillo; g.fillRect(ax, ay, aw, aw);
+  g.restore();
+
+  // Brillo holográfico cálido + destellos
+  g.save();
+  g.globalCompositeOperation = "soft-light"; g.globalAlpha = .28;
+  const holo = g.createLinearGradient(0, 0, W, H * .7);
+  const tonos = ["hsl(42,70%,72%)", "hsl(30,55%,66%)", "hsl(12,45%,68%)", "hsl(48,30%,88%)", "hsl(205,25%,78%)"];
+  for (let i = 0; i <= 20; i++) holo.addColorStop(i / 20, tonos[i % tonos.length]);
+  g.fillStyle = holo; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = "screen"; g.globalAlpha = 1;
+  let semilla = 7; const rnd = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 140; i++) {
+    const x = rnd() * W, y = rnd() * H, r = rnd() < .1 ? 2.6 : 1.1;
+    g.fillStyle = `hsla(${30 + rnd() * 25},${30 + rnd() * 40}%,${80 + rnd() * 20}%,${.25 + rnd() * .5})`;
+    g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    if (r > 2) { g.fillRect(x - 9, y - .6, 18, 1.2); g.fillRect(x - .6, y - 9, 1.2, 18); }
+  }
+  g.restore();
+
+  // Texto
+  g.textBaseline = "alphabetic";
+  g.shadowColor = "rgba(0,0,0,.75)"; g.shadowBlur = 14;
+  g.fillStyle = "rgba(243,236,223,.88)";
+  g.font = '400 28px "IBM Plex Mono", monospace';
+  espaciado(g, "INVITACIÓN", padX, padY + 24, 5.6, "left");
+  espaciado(g, "PRIVADA", padX, padY + 58, 5.6, "left");
+  if (n) {
+    espaciado(g, "PARA", W - padX, padY + 24, 5.6, "right");
+    g.fillStyle = "#f3ecdf"; g.font = '500 41px "IBM Plex Mono", monospace';
+    espaciado(g, n.length > 18 ? n.slice(0, 17) + "…" : n, W - padX, padY + 72, 2.4, "right");
+  }
+
+  const tam = w * .145, baseT = w * .165 + tam * .8;
+  g.font = `400 ${tam}px "Taylor Gothic", "Old English Text MT", serif`;
+  g.textAlign = "center";
+  g.shadowColor = "rgba(0,0,0,.85)"; g.shadowBlur = 6; g.shadowOffsetY = 3;
+  g.fillStyle = oroVertical(g, baseT - tam * .78, baseT + tam * .12);
+  g.fillText(INVITACION.titulo, W / 2, baseT);
+  g.shadowOffsetY = 0;
+
+  g.shadowColor = "#000"; g.shadowBlur = 16;
+  g.fillStyle = "#f1d08a"; g.font = '500 35px "Cormorant SC", Georgia, serif';
+  espaciado(g, INVITACION.subtitulo.toUpperCase(), W / 2 + 8, baseT + 70, 17, "center");
+
+  // Datos al pie
+  const b2 = H - padY - 8, b1 = b2 - 36, linea = b1 - 50;
+  g.shadowBlur = 10;
+  g.font = '400 24px "IBM Plex Mono", monospace'; g.fillStyle = "rgba(243,236,223,.65)";
+  espaciado(g, "LISTENING PARTY", padX, b1, 2.2, "left");
+  espaciado(g, INVITACION.lugarNota.toUpperCase(), W - padX, b2, 2.2, "right");
+  g.font = '400 28px "IBM Plex Mono", monospace'; g.fillStyle = "#f3ecdf";
+  espaciado(g, INVITACION.fecha.toUpperCase(), padX, b2, 2.2, "left");
+  espaciado(g, INVITACION.lugar.toUpperCase(), W - padX, b1, 2.2, "right");
+  g.shadowBlur = 0;
+  g.fillStyle = "rgba(226,189,114,.4)"; g.fillRect(padX, linea, W - padX * 2, 2);
+
+  // Artistas
+  g.shadowColor = "rgba(0,0,0,.8)"; g.shadowBlur = 14;
+  g.font = '700 45px "Cormorant SC", Georgia, serif';
+  const A = INVITACION.artistas;
+  [[A.infierno, "#ffd9c4"], [A.purgatorio, "#f3e6cc"], [A.cielo, "#eaf3ff"]].forEach(([nombre, color], i) => {
+    g.fillStyle = color; espaciado(g, nombre, W / 2, linea - 36 - i * 60, 2.7, "center");
+  });
+  g.restore();
+
+  // Borde dorado
+  const borde = g.createLinearGradient(0, 0, W, H);
+  ["#f6dfa3", "#a87a35", "#fff6dc", "#c9a05a", "#f6dfa3"].forEach((c, i, a) => borde.addColorStop(i / (a.length - 1), c));
+  g.strokeStyle = borde; g.lineWidth = 4;
+  redondeado(g, 2, 2, W - 4, H - 4, w * .05 - 2); g.stroke();
+
+  return new Promise((ok) => cv.toBlob(ok, "image/png"));
+}
+
+// Se prepara al abrir la tarjeta para que, al tocar el botón, el menú de compartir salga al instante
+let pngListo = null;
+const prepararPNG = () => (pngListo ??= dibujarPNG().catch((e) => { pngListo = null; throw e; }));
+$("#entrada").addEventListener("submit", () => setTimeout(prepararPNG, 1800));
+
+$("#descargar").addEventListener("click", async () => {
+  const boton = $("#descargar"), rotulo = boton.querySelector("span"), antes = rotulo.textContent;
+  boton.disabled = true; rotulo.textContent = "Preparando…";
+  try {
+    const blob = await prepararPNG();
+    const nombre = leerNombre();
+    const archivo = "Invitacion-Armagedon" + (nombre ? "-" + nombre.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w]+/g, "-").replace(/^-|-$/g, "") : "") + ".png";
+    const file = new File([blob], archivo, { type: "image/png" });
+    const tactil = matchMedia("(pointer: coarse)").matches;
+    if (tactil && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: "Armagedon · Listening Party" }); return; }
+      catch (e) { if (e.name === "AbortError") return; }
+    }
+    const url = URL.createObjectURL(blob);
+    const a = Object.assign(document.createElement("a"), { href: url, download: archivo });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  } catch {
+    aviso.textContent = "No se pudo crear la imagen. Prueba de nuevo o ábrela en Safari o Chrome.";
+  } finally {
+    boton.disabled = false; rotulo.textContent = antes;
+  }
 });
 </script>
 </body>
