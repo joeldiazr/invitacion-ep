@@ -4,22 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#07060a">
-<title>Invitación Listening Party</title>
+<meta name="theme-color" content="#0a0405">
+<title>Armagedon · Listening Party</title>
+<link rel="preload" as="image" href="img/torre.webp">
+<link rel="preload" as="font" type="font/woff2" href="fuentes/taylor-gothic.woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Cormorant+SC:wght@500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+SC:wght@500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Una sola tarjeta centrada; tres escenas apiladas que se funden según la inclinación (--wc cielo, --wh infierno). */
+/* Arte: la portada de ARMAGEDON girada para que la torre quede vertical:
+   infierno arriba, purgatorio al centro, cielo abajo. En "Tres mundos" la tarjeta hace zoom y la inclinación
+   recorre la torre; cada mundo suma sus capas (nubes, humo, reloj, paloma…) y la silueta de su artista.
+   En "Holograma" se ve la portada del álbum al centro. */
+@font-face {
+  font-family: "Taylor Gothic";
+  src: url("fuentes/taylor-gothic.woff2") format("woff2");
+  font-display: swap;
+}
 :root {
-  --noche: #07060a;
+  --noche: #0a0405;
   --hueso: #f3ecdf;
-  --oro: #d9b25f;
-  --ceniza: #8d8794;
-  --brasa: #ff5a1f;
-  --f-titulo: "UnifrakturMaguntia", "Old English Text MT", Georgia, serif;
+  --oro: #e2bd72;
+  --ceniza: #9a8f86;
+  --brasa: #ff4a1c;
+  --celeste: #9cc7ff;
+  --f-titulo: "Taylor Gothic", "Old English Text MT", serif;
+  --f-mundo: "Cinzel", "Trajan Pro", Georgia, serif;
   --f-etapa: "Cormorant SC", "Cormorant Garamond", Georgia, serif;
   --f-dato: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --oro-texto: linear-gradient(180deg, #fff6dc 0%, #f1d08a 34%, #a87a35 52%, #f6dfa3 68%, #7d5522 100%);
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -30,7 +43,7 @@ body {
   overflow: hidden; overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none;
 }
-button { font: inherit; color: inherit; }
+button, input { font: inherit; color: inherit; }
 
 /* ---------- Escenario ---------- */
 .escenario {
@@ -39,131 +52,244 @@ button { font: inherit; color: inherit; }
   padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   perspective: 1100px;
   background:
-    radial-gradient(60% 45% at 50% 0%, rgb(217 178 95 / calc(var(--wc, 0) * .22)), transparent 70%),
-    radial-gradient(60% 45% at 50% 100%, rgb(255 90 31 / calc(var(--wh, 0) * .25)), transparent 70%),
+    radial-gradient(60% 45% at 50% 100%, rgb(156 199 255 / calc(var(--wc, 0) * .22)), transparent 70%),
+    radial-gradient(60% 45% at 50% 0%, rgb(255 74 28 / calc(var(--wh, 0) * .28)), transparent 70%),
+    radial-gradient(70% 50% at 50% 50%, rgb(226 189 114 / .06), transparent 70%),
     var(--noche);
 }
 
 .tarjeta {
   --w: min(86vw, calc((100dvh - 190px) * 5 / 8), 430px);
   position: relative; width: var(--w); aspect-ratio: 5 / 8;
-  border-radius: calc(var(--w) * .055);
+  border-radius: calc(var(--w) * .05);
   overflow: hidden; isolation: isolate;
-  transform: rotateY(calc(var(--t, 0) * 14deg)) rotateX(calc(var(--ty, 0) * -8deg));
+  background: #120807;
+  transform: rotateY(calc(var(--t, 0) * 12deg)) rotateX(calc(var(--ty, 0) * -7deg));
   transform-style: preserve-3d;
   box-shadow:
-    0 0 0 1px rgb(255 255 255 / .12),
-    calc(var(--t, 0) * -18px) 30px 60px -10px rgb(0 0 0 / .8),
-    0 0 80px -20px rgb(217 178 95 / calc(var(--wc, 0) * .55)),
-    0 0 80px -20px rgb(255 90 31 / calc(var(--wh, 0) * .55));
+    0 0 0 1px rgb(226 189 114 / .25),
+    calc(var(--t, 0) * -18px) 30px 60px -10px rgb(0 0 0 / .85),
+    0 0 90px -20px rgb(156 199 255 / calc(var(--wc, 0) * .6)),
+    0 0 90px -20px rgb(255 74 28 / calc(var(--wh, 0) * .6));
   touch-action: none; cursor: grab;
   opacity: 0; scale: .92;
   transition: opacity .9s ease, scale 1.1s cubic-bezier(.2, .8, .2, 1);
 }
 .abierta .tarjeta { opacity: 1; scale: 1; }
 
-.capa { position: absolute; inset: 0; }
-.capa svg { position: absolute; inset: -4%; width: 108%; height: 108%; display: block; }
-.capa.cielo { opacity: var(--wc, 0); }
-.capa.infierno { opacity: var(--wh, 0); }
-/* parallax: cada plano se corre distinto con la inclinación */
-.p1 { transform: translateX(calc(var(--t, 0) * -6px)); }
-.p2 { transform: translateX(calc(var(--t, 0) * -14px)); }
-.p3 { transform: translateX(calc(var(--t, 0) * -26px)); }
+/* ---------- Capas de arte ---------- */
+.capa { position: absolute; inset: 0; pointer-events: none; }
+.capa img { position: absolute; display: block; max-width: none; }
+.torre img {
+  inset: 0; width: 100%; height: 100%; object-fit: cover;
+  transform: translate(calc(var(--t, 0) * -6px), calc(var(--pan, 0) * 1%)) scale(var(--zoom, 1));
+  will-change: transform;
+}
 
-/* Modo holograma: los tres mundos en una sola imagen (cielo arriba, purgatorio al centro, infierno abajo) */
-.combinado .capa.cielo { opacity: 1; -webkit-mask-image: linear-gradient(#000 0 30%, transparent 46%); mask-image: linear-gradient(#000 0 30%, transparent 46%); }
-.combinado .capa.purgatorio { -webkit-mask-image: linear-gradient(transparent 20%, #000 36% 64%, transparent 80%); mask-image: linear-gradient(transparent 20%, #000 36% 64%, transparent 80%); }
-.combinado .capa.infierno { opacity: 1; -webkit-mask-image: linear-gradient(transparent 54%, #000 70%); mask-image: linear-gradient(transparent 54%, #000 70%); }
-.combinado .capa.cielo svg { transform: translateY(-9%); }
-.combinado .capa.infierno svg { transform: translateY(14%); }
+/* Color de cada mundo encima de la torre */
+.tinte { mix-blend-mode: multiply; }
+.tinte.cielo { opacity: calc(var(--wc, 0) * .5); background: linear-gradient(#a9c8ff, #dfeaff 60%, #fff); }
+.tinte.purgatorio { opacity: calc(var(--wp, 1) * .3); background: linear-gradient(#f2dcb4, #d8b98a); }
+.tinte.infierno { opacity: calc(var(--wh, 0) * .7); background: linear-gradient(#ff7a5c, #c8372a 55%, #ffb08a); }
+.brillo { mix-blend-mode: screen; }
+.brillo.cielo {
+  opacity: var(--wc, 0);
+  background:
+    radial-gradient(90% 45% at 50% 105%, rgb(255 250 232 / .5), transparent 70%),
+    linear-gradient(to top, rgb(120 170 255 / .2), transparent 55%);
+}
+.brillo.infierno { opacity: var(--wh, 0); background: radial-gradient(90% 55% at 50% -5%, rgb(255 90 30 / .45), transparent 70%); }
+.rayos {
+  opacity: calc(var(--wc, 0) * .5); mix-blend-mode: screen;
+  -webkit-mask-image: radial-gradient(120% 90% at 50% 40%, #000 10%, transparent 75%);
+  mask-image: radial-gradient(120% 90% at 50% 40%, #000 10%, transparent 75%);
+}
+.rayos::before {
+  content: ""; position: absolute; left: -50%; right: -50%; top: -10%; aspect-ratio: 1;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgb(255 248 225 / .5) 0deg 3deg, transparent 3deg 14deg);
+  animation: girar 90s linear infinite;
+}
+@keyframes girar { to { rotate: 360deg; } }
 
-/* ---------- Brillo holográfico ---------- */
+/* ----- Elementos de cada mundo (los PNG) ----- */
+.mundo { opacity: 0; }
+.mundo.cielo { opacity: var(--wc, 0); }
+.mundo.purgatorio { opacity: var(--wp, 1); }
+.mundo.infierno { opacity: var(--wh, 0); }
+
+/* Cielo: banco de nubes al frente */
+.nubes-frente {
+  width: 150%; left: -25%; bottom: -12%;
+  transform: translate(calc(var(--t, 0) * -26px), calc((1 - var(--wc, 0)) * 35%));
+}
+/* Purgatorio: reloj que oscila y niebla crema al frente */
+.reloj {
+  height: 44%; right: 13%; top: 11%; transform-origin: 50% 0;
+  animation: pendulo 3.6s ease-in-out infinite alternate;
+  filter: drop-shadow(0 8px 14px rgb(0 0 0 / .55));
+}
+@keyframes pendulo { from { rotate: -7deg; } to { rotate: 7deg; } }
+.niebla-frente {
+  width: 160%; left: -30%; bottom: 0%; opacity: .85;
+  transform: translate(calc(var(--t, 0) * -22px), calc(var(--wh, 0) * 25% + var(--wc, 0) * 25%));
+}
+/* Infierno: humo en espiral arriba, humo con brasas al frente */
+.humo-arriba {
+  width: 105%; left: -20%; top: 4%; opacity: .9;
+  transform: translate(calc(var(--t, 0) * -14px), calc((1 - var(--wh, 0)) * -30%)) rotate(-8deg);
+}
+.humo-frente {
+  width: 150%; left: -25%; bottom: -15%;
+  transform: translate(calc(var(--t, 0) * -26px), calc((1 - var(--wh, 0)) * 35%));
+}
+
+/* Siluetas de los artistas */
+.artista {
+  height: 52%; left: 50%; bottom: 15%;
+  transform: translate(calc(-50% + var(--t, 0) * -12px), var(--sube, 0));
+  -webkit-mask-image: linear-gradient(#000 72%, transparent 98%);
+  mask-image: linear-gradient(#000 72%, transparent 98%);
+}
+.cielo .artista { --sube: calc((1 - var(--wc, 0)) * 30px); filter: brightness(1.15) drop-shadow(0 0 1.5px #eaf3ff) drop-shadow(0 0 16px rgb(190 220 255 / .9)); }
+.purgatorio .artista { --sube: calc((1 - var(--wp, 1)) * 30px); filter: drop-shadow(0 0 1.5px #ffe7b0) drop-shadow(0 0 16px rgb(241 208 138 / .75)); }
+.infierno .artista { --sube: calc((1 - var(--wh, 0)) * 30px); filter: drop-shadow(0 0 1.5px #ffb08a) drop-shadow(0 0 18px rgb(255 70 20 / .95)); }
+
+/* Partículas: brasas (infierno), ceniza (purgatorio), destellos (cielo) */
+.particulas span { position: absolute; border-radius: 50%; }
+.brasas span { width: 3px; height: 3px; background: #ffb15c; box-shadow: 0 0 6px 2px rgb(255 90 30 / .8); animation: subir linear infinite; }
+.ceniza span { width: 2px; height: 2px; background: #f1e3c6; opacity: .7; animation: deriva ease-in-out infinite alternate; }
+.chispas span { width: 3px; height: 3px; background: #fff; box-shadow: 0 0 8px 2px rgb(255 245 220 / .9); animation: titilar ease-in-out infinite alternate; }
+@keyframes subir { from { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } to { transform: translateY(calc(var(--w) * -1.1)); opacity: 0; } }
+@keyframes deriva { from { transform: translate(0, 0); } to { transform: translate(calc(var(--w) * .08), calc(var(--w) * -.12)); } }
+@keyframes titilar { from { opacity: .1; scale: .6; } to { opacity: 1; scale: 1.2; } }
+
+/* Velos para que se lea el texto */
+.velo {
+  background:
+    linear-gradient(to bottom, rgb(10 3 4 / .9), rgb(10 3 4 / .55) 19%, transparent 33%),
+    linear-gradient(to top, rgb(8 5 9 / .95), rgb(8 5 9 / .7) 17%, transparent 34%);
+}
+
+/* ----- Modo holograma: la portada del álbum al centro ----- */
+.album {
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity .6s ease;
+}
+.album .marco {
+  position: relative; width: 74%; aspect-ratio: 1; margin-top: 3%;
+  transform: rotateY(calc(var(--t, 0) * 10deg)) rotateX(calc(var(--ty, 0) * -8deg)) scale(.94);
+  transition: transform .6s cubic-bezier(.2, .8, .2, 1);
+  box-shadow: 0 0 0 1px rgb(246 223 163 / .7), 0 0 0 5px rgb(10 4 5 / .8), 0 0 0 6px rgb(226 189 114 / .45), 0 24px 50px -10px rgb(0 0 0 / .9);
+}
+.album .marco img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.album .marco::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgb(255 246 220 / .45) 48%, rgb(255 220 160 / .15) 54%, transparent 68%) calc(50% + var(--t, 0) * 90%) 0 / 260% 100% no-repeat;
+  mix-blend-mode: soft-light;
+}
+.combinado .album { opacity: 1; }
+.combinado .album .marco { transform: rotateY(calc(var(--t, 0) * 10deg)) rotateX(calc(var(--ty, 0) * -8deg)) scale(1); }
+.combinado .torre img { filter: brightness(.45) saturate(.8) blur(2px); }
+.combinado .tinte, .combinado .brillo, .combinado .rayos, .combinado .mundo { opacity: 0 !important; }
+.combinado .particulas { opacity: .6 !important; }
+
+/* ---------- Brillo holográfico (cálido, para respetar los colores de la portada) ---------- */
 .holo, .destellos, .reflejo { position: absolute; inset: 0; pointer-events: none; }
 .holo {
   background:
     repeating-linear-gradient(115deg,
-      hsl(0 100% 70%) 0%, hsl(45 100% 65%) 4%, hsl(120 90% 65%) 8%,
-      hsl(190 100% 65%) 12%, hsl(260 100% 72%) 16%, hsl(320 100% 70%) 20%, hsl(0 100% 70%) 24%);
+      hsl(42 70% 72%) 0%, hsl(30 55% 66%) 5%, hsl(12 45% 68%) 10%,
+      hsl(48 30% 88%) 15%, hsl(205 25% 78%) 20%, hsl(42 70% 72%) 25%);
   background-size: 260% 260%;
   background-position: calc(50% + var(--t, 0) * 40%) calc(50% + var(--ty, 0) * 30%);
-  mix-blend-mode: color-dodge;
-  opacity: calc(.10 + var(--brillo, 0) * .22);
+  mix-blend-mode: soft-light;
+  opacity: calc(.12 + var(--brillo, 0) * .25);
 }
 .destellos {
   background-image: var(--textura);
   background-size: 180px 180px;
   background-position: calc(var(--t, 0) * 60px) calc(var(--ty, 0) * 60px);
-  mix-blend-mode: color-dodge;
-  opacity: calc(.25 + var(--brillo, 0) * .5);
+  mix-blend-mode: screen;
+  opacity: calc(.18 + var(--brillo, 0) * .4);
   -webkit-mask-image: linear-gradient(115deg, transparent calc(20% + var(--t, 0) * 30%), #000 calc(45% + var(--t, 0) * 30%), transparent calc(70% + var(--t, 0) * 30%));
   mask-image: linear-gradient(115deg, transparent calc(20% + var(--t, 0) * 30%), #000 calc(45% + var(--t, 0) * 30%), transparent calc(70% + var(--t, 0) * 30%));
 }
 .reflejo {
-  background: radial-gradient(70% 55% at calc(50% + var(--t, 0) * 55%) calc(35% + var(--ty, 0) * 35%), rgb(255 255 255 / .38), transparent 60%);
+  background: radial-gradient(70% 55% at calc(50% + var(--t, 0) * 55%) calc(35% + var(--ty, 0) * 35%), rgb(255 248 230 / .28), transparent 60%);
   mix-blend-mode: overlay;
 }
-.combinado .holo { opacity: calc(.14 + var(--brillo, 0) * .2); }
-.combinado .destellos { opacity: calc(.45 + var(--brillo, 0) * .4); }
+.combinado .holo { opacity: calc(.16 + var(--brillo, 0) * .25); }
+.combinado .destellos { opacity: calc(.3 + var(--brillo, 0) * .4); }
 .borde {
   position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
   padding: 1.5px;
-  background: conic-gradient(from calc(var(--t, 0) * 180deg), #fff8, #f0c, #0ff, #ff0, #fff8);
+  background: conic-gradient(from calc(var(--t, 0) * 180deg), #f6dfa3, #a87a35, #fff6dc, #c9a05a, #f6dfa3);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor; mask-composite: exclude;
-  opacity: .7;
+  opacity: .8;
 }
 
 /* ---------- Texto de la tarjeta ---------- */
 .texto {
   position: absolute; inset: 0; z-index: 2;
   display: flex; flex-direction: column; justify-content: space-between;
-  padding: calc(var(--w) * .075);
+  padding: calc(var(--w) * .065) calc(var(--w) * .07);
   pointer-events: none;
-  color: color-mix(in srgb, #3a2810 calc(var(--tinta, 0) * 100%), var(--hueso));
-  text-shadow: 0 1px 12px rgb(0 0 0 / calc(.55 - var(--tinta, 0) * .5));
+  text-shadow: 0 1px 12px rgb(0 0 0 / .7);
 }
 .cabeza { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .etiqueta { font-size: calc(var(--w) * .026); letter-spacing: .2em; text-transform: uppercase; opacity: .85; }
 .para { text-align: right; }
-.para b { display: block; font-weight: 500; letter-spacing: .06em; text-transform: none; font-size: calc(var(--w) * .036); margin-top: 3px; }
+.para b { display: block; font-weight: 500; letter-spacing: .06em; text-transform: none; font-size: calc(var(--w) * .038); margin-top: 3px; max-width: 18ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 .titulo {
   font-family: var(--f-titulo); font-weight: 400;
-  font-size: calc(var(--w) * .145); line-height: .9; text-align: center; margin: 0;
-  text-wrap: balance;
-  color: color-mix(in srgb, #2e1f0a calc(var(--tinta, 0) * 100%), #fff);
-  text-shadow: 0 0 calc(var(--w) * .03) rgb(255 255 255 / .35), 0 2px 18px rgb(0 0 0 / calc(.6 - var(--tinta, 0) * .6));
+  font-size: calc(var(--w) * .145); line-height: 1; letter-spacing: .01em;
+  text-align: center; margin: calc(var(--w) * .035) 0 0; white-space: nowrap;
+  background:
+    linear-gradient(105deg, transparent 38%, rgb(255 255 255 / .9) 50%, transparent 62%) calc(50% + var(--t, 0) * 120%) 0 / 250% 100% no-repeat,
+    var(--oro-texto);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / .85)) drop-shadow(0 0 calc(var(--w) * .04) rgb(255 170 80 / .25));
+}
+.sub {
+  text-align: center; margin-top: calc(var(--w) * .012);
+  font-family: var(--f-etapa); font-weight: 500; font-size: calc(var(--w) * .032); letter-spacing: .5em; text-transform: uppercase;
+  color: #f1d08a; padding-left: .5em;
+  text-shadow: 0 0 4px #000, 0 0 12px #000, 0 0 22px rgb(0 0 0 / .8);
 }
 
-.etapas { position: relative; height: calc(var(--w) * .32); }
-.etapa { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; }
-.etapa.cielo { opacity: var(--wc, 0); color: #4a3412; }
-.etapa.purgatorio { opacity: calc(1 - var(--wc, 0) - var(--wh, 0)); color: #e9e4ee; }
-.etapa.infierno { opacity: var(--wh, 0); color: #ffe2cf; }
-.etapa .num { font-family: var(--f-etapa); font-weight: 500; font-size: calc(var(--w) * .04); letter-spacing: .5em; opacity: .85; }
-.etapa h2 { font-family: var(--f-etapa); font-weight: 700; font-size: calc(var(--w) * .1); letter-spacing: .14em; margin: 0; line-height: 1; }
-.etapa .pistas { font-size: calc(var(--w) * .027); letter-spacing: .14em; opacity: .85; }
+.abajo { display: flex; flex-direction: column; gap: calc(var(--w) * .028); }
+.etapas { position: relative; height: calc(var(--w) * .2); }
+.etapa { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1px; text-align: center; }
+.etapa.cielo { opacity: var(--wc, 0); color: #eaf3ff; }
+.etapa.purgatorio { opacity: var(--wp, 1); color: #f3e6cc; }
+.etapa.infierno { opacity: var(--wh, 0); color: #ffd9c4; }
+.etapa .num { font-family: var(--f-mundo); font-weight: 500; font-size: calc(var(--w) * .027); letter-spacing: .45em; opacity: .85; padding-left: .45em; text-transform: uppercase; }
+.etapa h2 { font-family: var(--f-etapa); font-weight: 700; font-size: calc(var(--w) * .085); letter-spacing: .04em; margin: 0; line-height: 1.05; }
+.etapa.cielo h2 { text-shadow: 0 0 18px rgb(156 199 255 / .8), 0 1px 10px rgb(0 0 0 / .7); }
+.etapa.purgatorio h2 { text-shadow: 0 0 18px rgb(241 208 138 / .55), 0 1px 10px rgb(0 0 0 / .7); }
+.etapa.infierno h2 { text-shadow: 0 0 18px rgb(255 74 28 / .8), 0 1px 10px rgb(0 0 0 / .7); }
 .combinado .etapas { display: none; }
 
-.trio {
-  display: none; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  font-family: var(--f-etapa); font-weight: 700; letter-spacing: .2em; font-size: calc(var(--w) * .026);
-  text-shadow: 0 1px 10px rgb(0 0 0 / .7);
-}
-.trio span { position: absolute; right: calc(var(--w) * .03); writing-mode: vertical-rl; opacity: .8; }
+.trio { display: none; text-align: center; font-family: var(--f-etapa); font-weight: 700; font-size: calc(var(--w) * .042); letter-spacing: .06em; line-height: 1.3; }
+.trio span:nth-child(1) { color: #eaf3ff; }
+.trio span:nth-child(3) { color: #f3e6cc; }
+.trio span:nth-child(5) { color: #ffd9c4; }
 .combinado .trio { display: block; }
 
-.pie { display: flex; flex-direction: column; gap: calc(var(--w) * .022); }
-.artistas { font-family: var(--f-etapa); font-weight: 700; text-align: center; font-size: calc(var(--w) * .045); letter-spacing: .12em; }
-.datos { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: calc(var(--w) * .026); letter-spacing: .08em; text-transform: uppercase; border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent); padding-top: calc(var(--w) * .025); }
-.datos span { opacity: .7; display: block; font-size: .85em; }
+.datos { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: calc(var(--w) * .026); letter-spacing: .08em; text-transform: uppercase; border-top: 1px solid rgb(226 189 114 / .4); padding-top: calc(var(--w) * .025); }
+.datos span { display: block; }
+.datos .rot { opacity: .65; font-size: .85em; }
 .datos div:nth-child(2) { text-align: right; }
 
 /* ---------- Controles bajo la tarjeta ---------- */
 .mando { display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(86vw, 430px); opacity: 0; transition: opacity .8s .5s; }
 .abierta .mando { opacity: 1; }
 .medidor { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--ceniza); position: relative; padding-top: 10px; }
-.medidor::before { content: ""; position: absolute; top: 3px; left: 0; right: 0; height: 1px; background: rgb(255 255 255 / .18); }
+.medidor::before { content: ""; position: absolute; top: 3px; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, var(--celeste), var(--oro) 50%, var(--brasa)); opacity: .5; }
 .medidor .punto { position: absolute; top: 0; left: calc((var(--t, 0) + 1) * 50%); width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: var(--hueso); box-shadow: 0 0 10px var(--hueso); }
 .medidor b { font-weight: 400; transition: color .3s; }
 .medidor b:nth-of-type(2) { text-align: center; }
@@ -171,57 +297,87 @@ button { font: inherit; color: inherit; }
 .medidor b.activo { color: var(--hueso); }
 .combinado .medidor { visibility: hidden; }
 
-.modos { display: inline-flex; padding: 3px; border-radius: 999px; background: rgb(255 255 255 / .07); border: 1px solid rgb(255 255 255 / .12); }
+.modos { display: inline-flex; padding: 3px; border-radius: 999px; background: rgb(255 255 255 / .06); border: 1px solid rgb(226 189 114 / .25); }
 .modos button { border: 0; background: none; padding: 8px 16px; border-radius: 999px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ceniza); cursor: pointer; }
-.modos button[aria-pressed="true"] { background: var(--hueso); color: var(--noche); }
-.modos button:focus-visible, .abrir:focus-visible { outline: 2px solid var(--oro); outline-offset: 3px; }
+.modos button[aria-pressed="true"] { background: linear-gradient(#f6dfa3, #c99a4a); color: #1a0d05; }
+.modos button:focus-visible, .abrir:focus-visible, .cambiar:focus-visible { outline: 2px solid var(--oro); outline-offset: 3px; }
 .aviso { min-height: 1.4em; font-size: 11px; color: var(--ceniza); text-align: center; letter-spacing: .06em; max-width: 34ch; line-height: 1.5; }
 
-/* ---------- Portada (pide el permiso del sensor en iPhone) ---------- */
+/* ---------- Portada (pide el nombre y el permiso del sensor en iPhone) ---------- */
 .portada {
   position: fixed; inset: 0; z-index: 10;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
   padding: 24px max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left));
-  background: radial-gradient(80% 60% at 50% 30%, #1c1626, var(--noche) 70%);
+  background:
+    radial-gradient(70% 55% at 50% 40%, rgb(10 4 5 / .35), rgb(10 4 5 / .92) 75%),
+    url("img/torre-fondo.webp") center / cover,
+    var(--noche);
   text-align: center;
   transition: opacity .7s ease, visibility 0s .7s;
 }
 .abierta .portada { opacity: 0; visibility: hidden; }
 .sello {
-  width: 92px; height: 92px; border-radius: 50%;
-  display: grid; place-items: center;
-  font-family: var(--f-titulo); font-size: 44px; color: var(--noche);
-  background: conic-gradient(from 0deg, #fff6d8, #d9b25f, #8d8794, #ff5a1f, #fff6d8);
-  box-shadow: 0 0 40px -6px rgb(217 178 95 / .6);
-  animation: girar 9s linear infinite;
+  width: 120px; height: 120px; border-radius: 50%;
+  background: url("img/sello-eclipse.webp") center / cover;
+  filter: drop-shadow(0 0 28px rgb(255 150 60 / .55));
+  animation: girar 40s linear infinite;
 }
-.sello span { animation: girar 9s linear infinite reverse; }
-@keyframes girar { to { rotate: 360deg; } }
-.portada p { margin: 0; letter-spacing: .24em; text-transform: uppercase; font-size: 11px; color: var(--ceniza); }
-.portada h1 { margin: 0; font-family: var(--f-etapa); font-weight: 500; font-size: 26px; letter-spacing: .1em; }
+.portada p { margin: 0; letter-spacing: .24em; text-transform: uppercase; font-size: 11px; color: #c9bba6; }
+.portada h1 {
+  margin: 0; font-family: var(--f-titulo); font-weight: 400; font-size: clamp(46px, 16vw, 72px); line-height: 1;
+  background: var(--oro-texto);
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / .8));
+}
+.entrada { display: flex; flex-direction: column; align-items: center; gap: 14px; width: min(300px, 100%); }
+.entrada label { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #c9bba6; }
+.entrada input {
+  width: 100%; padding: 13px 16px; border-radius: 12px; text-align: center;
+  background: rgb(10 4 5 / .6); border: 1px solid rgb(226 189 114 / .45);
+  font-family: var(--f-etapa); font-weight: 700; font-size: 22px; letter-spacing: .04em; color: #fff6dc;
+  -webkit-user-select: text; user-select: text;
+}
+.entrada input::placeholder { color: rgb(201 187 166 / .45); font-weight: 500; }
+.entrada input:focus { outline: none; border-color: #f6dfa3; box-shadow: 0 0 0 3px rgb(226 189 114 / .2); }
+.saludo { font-family: var(--f-etapa); font-weight: 700; font-size: 24px; letter-spacing: .04em; color: #fff6dc; }
+.saludo[hidden], .entrada [hidden] { display: none; }
 .abrir {
-  border: 1px solid rgb(243 236 223 / .5); background: none; border-radius: 999px;
-  padding: 14px 30px; letter-spacing: .24em; text-transform: uppercase; font-size: 12px; cursor: pointer;
+  border: 1px solid rgb(226 189 114 / .6); background: rgb(10 4 5 / .4); border-radius: 999px;
+  padding: 14px 34px; letter-spacing: .24em; text-transform: uppercase; font-size: 12px; cursor: pointer; color: #f6dfa3;
 }
-.abrir:active { background: rgb(243 236 223 / .1); }
+.abrir:active { background: rgb(226 189 114 / .12); }
+.cambiar { border: 0; background: none; padding: 4px 8px; font-size: 11px; letter-spacing: .06em; color: var(--ceniza); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
-/* ---------- Animación ambiente de las escenas ---------- */
-.rayos { transform-origin: 250px 330px; animation: girar 80s linear infinite; }
-.niebla { animation: deriva 16s ease-in-out infinite alternate; }
-.niebla.b { animation-duration: 22s; animation-direction: alternate-reverse; }
-@keyframes deriva { from { transform: translateX(-30px); } to { transform: translateX(30px); } }
-.llama { transform-box: fill-box; transform-origin: 50% 100%; animation: temblor 1.6s ease-in-out infinite alternate; }
-.llama:nth-child(2n) { animation-duration: 1.1s; }
-.llama:nth-child(3n) { animation-duration: 2.1s; }
-@keyframes temblor { from { transform: scaleY(.82) skewX(-3deg); } to { transform: scaleY(1.08) skewX(3deg); } }
-.chispa { animation: subir 5s linear infinite; }
-@keyframes subir { from { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } to { transform: translateY(-420px); opacity: 0; } }
-.polvo { animation: subir 9s linear infinite; }
+/* ---------- Pantalla de carga: tapa todo hasta que imágenes y fuentes estén listas ---------- */
+.carga {
+  position: fixed; inset: 0; z-index: 30;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  background: radial-gradient(60% 45% at 50% 45%, #1a0c08, var(--noche) 70%);
+  color: #c9bba6; text-align: center;
+  transition: opacity .6s ease, visibility 0s .6s;
+}
+/* Si todo ya estaba en caché, no se alcanza a ver: el contenido aparece tras 0,3 s */
+.carga > * { animation: aparecer .4s .3s both; }
+@keyframes aparecer { from { opacity: 0; } }
+.carga.lista { opacity: 0; visibility: hidden; pointer-events: none; }
+.carga-anillo {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 25%, #f6dfa3 60%, #a87a35 85%, transparent);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  animation: aparecer .4s .3s both, girar 1.1s linear infinite;
+}
+.carga p { margin: 0; font-size: 11px; letter-spacing: .3em; text-transform: uppercase; }
+.carga .barra { width: min(220px, 60vw); height: 2px; border-radius: 2px; background: rgb(226 189 114 / .18); overflow: hidden; }
+.carga .barra i { display: block; height: 100%; width: calc(var(--avance, 0) * 100%); background: linear-gradient(90deg, #a87a35, #f6dfa3); transition: width .3s ease; }
+.carga .pct { font-size: 11px; letter-spacing: .12em; font-variant-numeric: tabular-nums; }
+.carga button { margin-top: 6px; border: 1px solid rgb(226 189 114 / .5); background: none; border-radius: 999px; padding: 10px 20px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #f6dfa3; cursor: pointer; }
+.carga button[hidden] { display: none; }
 
 .depurar { position: fixed; left: 8px; bottom: 8px; z-index: 20; font-size: 11px; background: rgb(0 0 0 / .7); padding: 6px 8px; border-radius: 6px; white-space: pre; }
 
 @media (prefers-reduced-motion: reduce) {
-  .rayos, .niebla, .llama, .chispa, .polvo, .sello, .sello span { animation: none; }
+  .rayos::before, .particulas span, .sello, .reloj, .carga-anillo { animation: none; }
 }
 </style>
 </head>
@@ -230,165 +386,63 @@ button { font: inherit; color: inherit; }
 <main class="escenario" id="escenario">
   <div class="tarjeta" id="tarjeta" aria-label="Tarjeta de invitación">
 
-    <!-- PURGATORIO (base) — montaña de terrazas en niebla -->
-    <div class="capa purgatorio" aria-hidden="true">
-      <svg viewBox="0 0 500 800" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          <linearGradient id="pg-cielo" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#26252f"/><stop offset=".45" stop-color="#5d5867"/><stop offset="1" stop-color="#a49c97"/>
-          </linearGradient>
-          <linearGradient id="pg-monte" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#4a4553"/><stop offset="1" stop-color="#18161d"/>
-          </linearGradient>
-          <radialGradient id="pg-luz"><stop offset="0" stop-color="#fff4dc" stop-opacity=".9"/><stop offset="1" stop-color="#fff4dc" stop-opacity="0"/></radialGradient>
-          <filter id="pg-blur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
-        </defs>
-        <rect width="500" height="800" fill="url(#pg-cielo)"/>
-        <g class="p1">
-          <circle cx="250" cy="250" r="70" fill="#e4dccb" opacity=".35" filter="url(#pg-blur)"/>
-          <circle cx="250" cy="250" r="34" fill="#efe7d6" opacity=".55"/>
-        </g>
-        <g class="p2">
-          <path fill="url(#pg-monte)" d="M-10 800 L40 742 L92 742 L128 662 L170 662 L198 584 L226 584 L240 508 L247 508 L250 420 L253 508 L260 508 L274 584 L302 584 L330 662 L372 662 L408 742 L460 742 L510 800 Z"/>
-          <g stroke="#cfc6bb" stroke-opacity=".35" stroke-width="1.2" fill="none">
-            <path d="M40 742 H460"/><path d="M128 662 H372"/><path d="M198 584 H302"/><path d="M240 508 H260"/>
-          </g>
-          <path d="M70 742 C160 720 200 700 150 662 C120 640 260 640 285 612 C300 596 210 600 215 584 C222 560 270 540 255 508" stroke="#efe7d6" stroke-opacity=".45" stroke-width="1" stroke-dasharray="2 5" fill="none"/>
-          <circle cx="250" cy="420" r="40" fill="url(#pg-luz)"/>
-        </g>
-        <g class="p3">
-          <g class="niebla" filter="url(#pg-blur)" fill="#cfc8c2">
-            <ellipse cx="120" cy="600" rx="170" ry="26" opacity=".35"/>
-            <ellipse cx="400" cy="690" rx="190" ry="30" opacity=".3"/>
-          </g>
-          <g class="niebla b" filter="url(#pg-blur)" fill="#e2dcd5">
-            <ellipse cx="330" cy="520" rx="150" ry="20" opacity=".28"/>
-            <ellipse cx="160" cy="770" rx="260" ry="40" opacity=".45"/>
-          </g>
-        </g>
-      </svg>
+    <div class="capa torre" aria-hidden="true"><img src="img/torre.webp" alt="" decoding="async"></div>
+    <div class="capa tinte cielo"></div>
+    <div class="capa tinte purgatorio"></div>
+    <div class="capa tinte infierno"></div>
+    <div class="capa brillo infierno"></div>
+    <div class="capa brillo cielo"></div>
+    <div class="capa rayos"></div>
+
+    <!-- Mundos: elementos de fondo, silueta del artista y elementos al frente -->
+    <div class="capa mundo infierno" aria-hidden="true">
+      <img class="humo-arriba" src="img/humo-espiral.webp" alt="">
+      <img class="artista" src="img/artista-white-demon.webp" alt="">
+      <img class="humo-frente" src="img/humo-brasas.webp" alt="">
+      <div class="capa particulas brasas" id="brasas"></div>
+    </div>
+    <div class="capa mundo purgatorio" aria-hidden="true">
+      <img class="reloj" src="img/reloj.webp" alt="">
+      <img class="artista" src="img/artista-danni.webp" alt="">
+      <img class="niebla-frente" src="img/nube-crema.webp" alt="">
+      <div class="capa particulas ceniza" id="ceniza"></div>
+    </div>
+    <div class="capa mundo cielo" aria-hidden="true">
+      <img class="artista" src="img/artista-aztro.webp" alt="">
+      <img class="nubes-frente" src="img/nubes-banco.webp" alt="">
+      <div class="capa particulas chispas" id="chispas"></div>
     </div>
 
-    <!-- CIELO — sol, rayos, escalera de luz y nubes -->
-    <div class="capa cielo" aria-hidden="true">
-      <svg viewBox="0 0 500 800" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          <linearGradient id="cl-cielo" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#6f5a33"/><stop offset=".18" stop-color="#d9b980"/><stop offset=".5" stop-color="#fbf0d6"/><stop offset="1" stop-color="#c8d4ea"/>
-          </linearGradient>
-          <radialGradient id="cl-sol"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#fff6dc"/><stop offset=".6" stop-color="#f3d58e" stop-opacity=".55"/><stop offset="1" stop-color="#f3d58e" stop-opacity="0"/></radialGradient>
-          <linearGradient id="cl-escalon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".85"/></linearGradient>
-          <linearGradient id="cl-pie" x1="0" y1="0" x2="0" y2="1"><stop offset=".72" stop-color="#3b2c18" stop-opacity="0"/><stop offset="1" stop-color="#3b2c18" stop-opacity=".55"/></linearGradient>
-          <filter id="cl-blur" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="10"/></filter>
-        </defs>
-        <rect width="500" height="800" fill="url(#cl-cielo)"/>
-        <g class="p1">
-          <g class="rayos" fill="#fff" opacity=".22">
-            <path d="M250 330 L236 -200 L264 -200 Z"/><path d="M250 330 L236 -200 L264 -200 Z" transform="rotate(30 250 330)"/>
-            <path d="M250 330 L236 -200 L264 -200 Z" transform="rotate(60 250 330)"/><path d="M250 330 L236 -200 L264 -200 Z" transform="rotate(90 250 330)"/>
-            <path d="M250 330 L236 -200 L264 -200 Z" transform="rotate(120 250 330)"/><path d="M250 330 L236 -200 L264 -200 Z" transform="rotate(150 250 330)"/>
-            <path d="M250 330 L236 -200 L264 -200 Z" transform="rotate(180 250 330)"/><path d="M250 330 L236 -200 L264 -200 Z" transform="rotate(210 250 330)"/>
-            <path d="M250 330 L236 -200 L264 -200 Z" transform="rotate(240 250 330)"/><path d="M250 330 L236 -200 L264 -200 Z" transform="rotate(270 250 330)"/>
-            <path d="M250 330 L236 -200 L264 -200 Z" transform="rotate(300 250 330)"/><path d="M250 330 L236 -200 L264 -200 Z" transform="rotate(330 250 330)"/>
-          </g>
-          <circle cx="250" cy="330" r="230" fill="url(#cl-sol)"/>
-          <ellipse cx="250" cy="330" rx="118" ry="118" fill="none" stroke="#c99a3c" stroke-width="1.4" opacity=".7"/>
-          <ellipse cx="250" cy="330" rx="132" ry="132" fill="none" stroke="#c99a3c" stroke-width=".6" opacity=".5"/>
-        </g>
-        <g class="p2">
-          <g fill="url(#cl-escalon)">
-            <rect x="225" y="440" width="50" height="10"/><rect x="214" y="470" width="72" height="13"/>
-            <rect x="198" y="510" width="104" height="16"/><rect x="176" y="560" width="148" height="20"/>
-            <rect x="146" y="622" width="208" height="25"/><rect x="104" y="700" width="292" height="32"/>
-          </g>
-          <g class="polvo" fill="#fff">
-            <circle cx="180" cy="720" r="1.6"/><circle cx="300" cy="760" r="1.2"/><circle cx="240" cy="690" r="1"/><circle cx="350" cy="700" r="1.4"/><circle cx="140" cy="780" r="1"/>
-          </g>
-        </g>
-        <g class="p3" fill="#fff" filter="url(#cl-blur)">
-          <ellipse cx="60" cy="600" rx="120" ry="38" opacity=".9"/><ellipse cx="150" cy="640" rx="110" ry="34" opacity=".8"/>
-          <ellipse cx="430" cy="580" rx="130" ry="40" opacity=".9"/><ellipse cx="360" cy="650" rx="120" ry="34" opacity=".75"/>
-          <ellipse cx="250" cy="790" rx="320" ry="70" opacity=".95"/>
-        </g>
-        <rect width="500" height="800" fill="url(#cl-pie)"/>
-      </svg>
-    </div>
+    <div class="capa velo"></div>
 
-    <!-- INFIERNO — embudo de nueve círculos, llamas y chispas -->
-    <div class="capa infierno" aria-hidden="true">
-      <svg viewBox="0 0 500 800" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          <linearGradient id="if-fondo" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#0b0204"/><stop offset=".45" stop-color="#2d0507"/><stop offset=".8" stop-color="#6e1206"/><stop offset="1" stop-color="#b2300a"/>
-          </linearGradient>
-          <radialGradient id="if-nucleo"><stop offset="0" stop-color="#ffd27a"/><stop offset=".35" stop-color="#ff5a1f" stop-opacity=".8"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></radialGradient>
-          <linearGradient id="if-llama" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffcf6b"/><stop offset=".4" stop-color="#ff5a1f"/><stop offset="1" stop-color="#8a0c05" stop-opacity="0"/></linearGradient>
-          <filter id="if-brillo" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-        </defs>
-        <rect width="500" height="800" fill="url(#if-fondo)"/>
-        <g class="p1">
-          <circle cx="250" cy="560" r="150" fill="url(#if-nucleo)"/>
-        </g>
-        <g class="p2" fill="none" stroke="#ff6a2a" filter="url(#if-brillo)">
-          <ellipse cx="250" cy="330" rx="232" ry="50" stroke-opacity=".28" stroke-width="1.2"/>
-          <ellipse cx="250" cy="368" rx="205" ry="44" stroke-opacity=".33" stroke-width="1.3"/>
-          <ellipse cx="250" cy="404" rx="180" ry="39" stroke-opacity=".38" stroke-width="1.4"/>
-          <ellipse cx="250" cy="438" rx="156" ry="34" stroke-opacity=".45" stroke-width="1.5"/>
-          <ellipse cx="250" cy="469" rx="132" ry="29" stroke-opacity=".52" stroke-width="1.6"/>
-          <ellipse cx="250" cy="497" rx="108" ry="24" stroke-opacity=".6" stroke-width="1.7"/>
-          <ellipse cx="250" cy="522" rx="84" ry="19" stroke-opacity=".7" stroke-width="1.8"/>
-          <ellipse cx="250" cy="543" rx="60" ry="14" stroke-opacity=".82" stroke-width="2"/>
-          <ellipse cx="250" cy="560" rx="36" ry="9" stroke-opacity="1" stroke-width="2.2" stroke="#ffc066"/>
-        </g>
-        <g class="p3" fill="url(#if-llama)">
-          <path class="llama" d="M0 800 C10 740 30 720 40 660 C55 720 80 740 85 800 Z"/>
-          <path class="llama" d="M60 800 C70 720 100 700 110 610 C130 700 150 730 160 800 Z"/>
-          <path class="llama" d="M140 800 C150 750 170 730 180 690 C195 740 210 760 215 800 Z"/>
-          <path class="llama" d="M290 800 C295 760 310 740 320 690 C335 740 350 760 360 800 Z"/>
-          <path class="llama" d="M340 800 C350 720 380 700 390 615 C410 700 430 730 440 800 Z"/>
-          <path class="llama" d="M415 800 C425 740 450 720 460 650 C475 720 495 740 505 800 Z"/>
-        </g>
-        <g fill="#ffb15c">
-          <circle class="chispa" cx="120" cy="760" r="1.8" style="animation-delay:-1s"/>
-          <circle class="chispa" cx="200" cy="780" r="1.3" style="animation-delay:-2.6s"/>
-          <circle class="chispa" cx="280" cy="770" r="2" style="animation-delay:-.4s"/>
-          <circle class="chispa" cx="360" cy="790" r="1.4" style="animation-delay:-3.3s"/>
-          <circle class="chispa" cx="420" cy="760" r="1.7" style="animation-delay:-1.8s"/>
-          <circle class="chispa" cx="60" cy="790" r="1.2" style="animation-delay:-4.1s"/>
-        </g>
-      </svg>
+    <div class="capa album" aria-hidden="true">
+      <div class="marco"><img src="img/portada.webp" alt="" decoding="async"></div>
     </div>
 
     <div class="holo"></div>
     <div class="destellos"></div>
     <div class="reflejo"></div>
 
-    <div class="trio" aria-hidden="true">
-      <span style="top:14%;color:#3a2810;text-shadow:none">I · Cielo</span>
-      <span style="top:37%">II · Purgatorio</span>
-      <span style="top:61%">III · Infierno</span>
-    </div>
-
     <div class="texto">
-      <div class="cabeza">
-        <div class="etiqueta">Invitación<br>privada</div>
-        <div class="etiqueta para" id="para-bloque">Para<b id="para"></b></div>
-      </div>
-
       <div>
-        <h1 class="titulo" id="titulo"></h1>
-        <div class="etapas">
-          <div class="etapa cielo"><span class="num">I</span><h2>Cielo</h2><span class="pistas" id="pistas-cielo"></span></div>
-          <div class="etapa purgatorio"><span class="num">II</span><h2>Purgatorio</h2><span class="pistas" id="pistas-purgatorio"></span></div>
-          <div class="etapa infierno"><span class="num">III</span><h2>Infierno</h2><span class="pistas" id="pistas-infierno"></span></div>
+        <div class="cabeza">
+          <div class="etiqueta">Invitación<br>privada</div>
+          <div class="etiqueta para" id="para-bloque" hidden>Para<b id="para"></b></div>
         </div>
+        <h1 class="titulo" id="titulo"></h1>
+        <div class="sub" id="sub"></div>
       </div>
 
-      <div class="pie">
-        <div class="artistas" id="artistas"></div>
+      <div class="abajo">
+        <div class="etapas">
+          <div class="etapa cielo"><span class="num">I · Cielo</span><h2 id="artista-cielo"></h2></div>
+          <div class="etapa purgatorio"><span class="num">II · Purgatorio</span><h2 id="artista-purgatorio"></h2></div>
+          <div class="etapa infierno"><span class="num">III · Infierno</span><h2 id="artista-infierno"></h2></div>
+        </div>
+        <div class="trio" id="trio"></div>
         <div class="datos">
-          <div><span>Listening party</span><span id="fecha" style="opacity:1;font-size:1em"></span></div>
-          <div><span>Lugar</span><span id="lugar" style="opacity:1;font-size:1em"></span></div>
+          <div><span class="rot">Listening party</span><span id="fecha"></span></div>
+          <div><span id="lugar"></span><span class="rot" id="lugar-nota"></span></div>
         </div>
       </div>
     </div>
@@ -410,49 +464,122 @@ button { font: inherit; color: inherit; }
 </main>
 
 <section class="portada" id="portada">
-  <div class="sello"><span id="inicial"></span></div>
+  <div class="sello" aria-hidden="true"></div>
   <p>Tienes una invitación</p>
   <h1 id="portada-titulo"></h1>
-  <button class="abrir" id="abrir">Abrir</button>
+  <form class="entrada" id="entrada" autocomplete="off">
+    <label for="nombre" id="nombre-rotulo">¿Cómo te llamas?</label>
+    <input id="nombre" name="nombre" maxlength="30" placeholder="Tu nombre" enterkeyhint="go" autocapitalize="words" spellcheck="false">
+    <div class="saludo" id="saludo" hidden></div>
+    <button class="abrir" id="abrir" type="submit">Abrir</button>
+    <button class="cambiar" id="cambiar" type="button" hidden></button>
+  </form>
   <p style="letter-spacing:.08em;text-transform:none;max-width:30ch;line-height:1.6">Inclina el teléfono para recorrer los tres mundos</p>
 </section>
 
+<div class="carga" id="carga" role="status" aria-live="polite">
+  <div class="carga-anillo" aria-hidden="true"></div>
+  <p>Cargando</p>
+  <div class="barra" aria-hidden="true"><i id="carga-barra"></i></div>
+  <span class="pct" id="carga-pct">0%</span>
+  <button id="carga-saltar" type="button" hidden>Entrar de todos modos</button>
+</div>
+
 <script>
+/* ======== Pantalla de carga ========
+   Espera a que todas las imágenes estén descargadas y decodificadas, y a que las fuentes estén listas.
+   Dura lo necesario; si la conexión se atasca, a los 20 s ofrece entrar igual. */
+(() => {
+  const carga = document.getElementById("carga");
+  const barra = document.getElementById("carga-barra"), pct = document.getElementById("carga-pct");
+  const urls = new Set([...document.images].map((i) => i.getAttribute("src")));
+  ["img/torre-fondo.webp", "img/sello-eclipse.webp"].forEach((u) => urls.add(u));
+  const tareas = [...urls].map((u) => {
+    const im = new Image(); im.src = u;
+    return (im.decode ? im.decode() : new Promise((ok, mal) => { im.onload = ok; im.onerror = mal; }));
+  });
+  if (document.fonts && document.fonts.load) {
+    ['400 1em "Taylor Gothic"', '500 1em "Cinzel"', '700 1em "Cinzel"', '700 1em "Cormorant SC"', '500 1em "Cormorant SC"', '400 1em "IBM Plex Mono"']
+      .forEach((f) => tareas.push(document.fonts.load(f)));
+  }
+  let hechas = 0;
+  const avanzar = () => {
+    hechas++;
+    const a = hechas / tareas.length;
+    barra.parentNode.style.setProperty("--avance", a);
+    pct.textContent = Math.round(a * 100) + "%";
+  };
+  const terminar = () => { carga.classList.add("lista"); clearTimeout(lento); };
+  const lento = setTimeout(() => {
+    pct.textContent += " · la conexión está lenta";
+    const b = document.getElementById("carga-saltar"); b.hidden = false; b.onclick = terminar;
+  }, 20000);
+  // Una imagen o fuente que falla cuenta como terminada para no quedarse colgado
+  Promise.allSettled(tareas.map((t) => Promise.resolve(t).catch(() => {}).finally(avanzar))).then(terminar);
+})();
+
 /* ======== Datos de la invitación: cambiar aquí ======== */
 const INVITACION = {
-  titulo: "Nombre del EP",
-  artistas: ["Artista 1", "Artista 2", "Artista 3"],
-  fecha: "Sáb 00 · Mes · 9 p.m.",
-  lugar: "Se revela 24 h antes",
-  pistas: { cielo: "Pistas 01 · 02", purgatorio: "Pistas 03 · 04", infierno: "Pistas 05 · 06" },
+  titulo: "Armagedon",
+  subtitulo: "EP · Listening party",
+  // Un artista por mundo
+  artistas: { cielo: "Aztro the Kid", purgatorio: "Danni", infierno: "White Demon" },
+  fecha: "Sáb 5 dic 2026 · 9 p.m.",
+  lugar: "HH Club",
+  lugarNota: "Secret location",
 };
-/* Inclinación (grados) a partir de la cual el mundo de un lado ya se ve completo, y dónde empieza a aparecer. */
-const GRADOS_LLENO = 28;
-const GRADOS_INICIO = 10;
+/* Inclinación (grados): dónde empieza a asomarse el mundo de cada lado, y dónde ya se ve completo. */
+const GRADOS_INICIO = 4;
+const GRADOS_LLENO = 14;
+/* Cuánto se acerca la imagen en "Tres mundos" (1 = imagen completa). */
+const ZOOM_MUNDOS = 1.85;
+/* Dónde se guarda el nombre en este navegador */
+const CLAVE_NOMBRE = "armagedon.nombre";
 
 const $ = (s) => document.querySelector(s);
-const raiz = document.documentElement;
 const escenario = $("#escenario"), tarjeta = $("#tarjeta"), aviso = $("#aviso");
 const params = new URLSearchParams(location.search);
 
 /* ---- Texto ---- */
 $("#titulo").textContent = INVITACION.titulo;
 $("#portada-titulo").textContent = INVITACION.titulo;
-$("#inicial").textContent = INVITACION.titulo.trim().charAt(0);
-$("#artistas").textContent = INVITACION.artistas.join(" × ");
+$("#sub").textContent = INVITACION.subtitulo;
 $("#fecha").textContent = INVITACION.fecha;
 $("#lugar").textContent = INVITACION.lugar;
-for (const m of ["cielo", "purgatorio", "infierno"]) $("#pistas-" + m).textContent = INVITACION.pistas[m];
-const invitado = (params.get("para") || "").trim().slice(0, 40);
-if (invitado) $("#para").textContent = invitado; else $("#para-bloque").hidden = true;
+$("#lugar-nota").textContent = INVITACION.lugarNota;
+for (const m of ["cielo", "purgatorio", "infierno"]) $("#artista-" + m).textContent = INVITACION.artistas[m];
+{
+  const t = $("#trio"), A = INVITACION.artistas;
+  ["cielo", "purgatorio", "infierno"].forEach((m, i) => {
+    if (i) t.append(document.createElement("br"));
+    const s = document.createElement("span"); s.textContent = A[m]; t.append(s);
+  });
+}
 
-/* ---- Textura de destellos (se genera una vez) ---- */
+/* ---- Nombre del invitado: se pide la primera vez y se recuerda en este navegador ---- */
+const leerNombre = () => { try { return (localStorage.getItem(CLAVE_NOMBRE) || "").trim(); } catch { return ""; } };
+const guardarNombre = (n) => { try { n ? localStorage.setItem(CLAVE_NOMBRE, n) : localStorage.removeItem(CLAVE_NOMBRE); } catch {} };
+const campo = $("#nombre"), saludo = $("#saludo"), cambiar = $("#cambiar");
+function pintarPortada() {
+  const n = leerNombre();
+  campo.hidden = !!n; $("#nombre-rotulo").hidden = !!n;
+  saludo.hidden = !n; cambiar.hidden = !n;
+  if (n) { saludo.textContent = "Hola, " + n; cambiar.textContent = "No soy " + n; }
+}
+function ponerInvitado(n) {
+  $("#para").textContent = n;
+  $("#para-bloque").hidden = !n;
+}
+cambiar.addEventListener("click", () => { guardarNombre(""); campo.value = ""; pintarPortada(); campo.focus(); });
+pintarPortada();
+
+/* ---- Textura de destellos (cálidos, se genera una vez) ---- */
 (() => {
   const c = document.createElement("canvas"); c.width = c.height = 180;
   const g = c.getContext("2d");
-  for (let i = 0; i < 260; i++) {
+  for (let i = 0; i < 240; i++) {
     const x = Math.random() * 180, y = Math.random() * 180, r = Math.random() < .08 ? 1.4 : .6;
-    g.fillStyle = `hsl(${Math.random() * 360} 100% ${70 + Math.random() * 30}%)`;
+    g.fillStyle = `hsl(${30 + Math.random() * 25} ${30 + Math.random() * 40}% ${78 + Math.random() * 22}%)`;
     g.globalAlpha = .4 + Math.random() * .6;
     g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
     if (r > 1) { g.fillRect(x - 4, y - .3, 8, .6); g.fillRect(x - .3, y - 4, .6, 8); }
@@ -460,10 +587,21 @@ if (invitado) $("#para").textContent = invitado; else $("#para-bloque").hidden =
   tarjeta.style.setProperty("--textura", `url(${c.toDataURL()})`);
 })();
 
+/* ---- Partículas de cada mundo ---- */
+function sembrar(id, n, f) {
+  const caja = document.getElementById(id);
+  for (let i = 0; i < n; i++) { const p = document.createElement("span"); f(p.style); caja.append(p); }
+}
+const azar = (a, b) => a + Math.random() * (b - a);
+sembrar("brasas", 22, (s) => { s.left = azar(0, 100) + "%"; s.top = azar(60, 105) + "%"; s.animationDuration = azar(3.5, 7) + "s"; s.animationDelay = -azar(0, 7) + "s"; s.scale = azar(.5, 1.3); });
+sembrar("ceniza", 24, (s) => { s.left = azar(0, 100) + "%"; s.top = azar(0, 100) + "%"; s.animationDuration = azar(6, 12) + "s"; s.animationDelay = -azar(0, 12) + "s"; });
+sembrar("chispas", 16, (s) => { s.left = azar(0, 100) + "%"; s.top = azar(20, 90) + "%"; s.animationDuration = azar(1.2, 3) + "s"; s.animationDelay = -azar(0, 3) + "s"; });
+
 /* ---- Estado ---- */
 let objetivoX = 0, objetivoY = 0;   // hacia dónde va la inclinación (-1..1)
 let x = 0, y = 0;                   // valor suavizado
-let conSensor = false, ultimaLectura = 0, arrastrando = false;
+let zoom = ZOOM_MUNDOS, pan = 0;
+let conSensor = false, arrastrando = false;
 let modo = "mundos", mundoActual = "purgatorio";
 
 const suave = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -479,7 +617,6 @@ function alInclinar(e) {
   else if (ang === -90 || ang === 270) { lado = -e.beta; frente = e.gamma; }
   else if (ang === 180) { lado = -e.gamma; frente = -e.beta; }
   if (!conSensor) { conSensor = true; arrancarMundos(); }
-  ultimaLectura = performance.now();
   objetivoX = limitar(lado / GRADOS_LLENO);
   objetivoY = limitar(((frente ?? 45) - 45) / 35);
   if (depurar) depurar.textContent = `gamma ${e.gamma.toFixed(1)}  beta ${(e.beta ?? 0).toFixed(1)}  ángulo ${ang}\nx ${x.toFixed(2)}  mundo ${mundoActual}`;
@@ -510,7 +647,7 @@ function sinSensor(motivo) {
     : "Mueve el cursor sobre la tarjeta. En el celular, inclínalo.");
 }
 
-/* ---- Puntero / dedo: mueve el brillo en el modo holograma y simula la inclinación si no hay sensor ---- */
+/* ---- Puntero / dedo: mueve el brillo y simula la inclinación si no hay sensor ---- */
 function desdePuntero(e) {
   const r = tarjeta.getBoundingClientRect();
   objetivoX = limitar(((e.clientX - r.left) / r.width) * 2 - 1);
@@ -546,19 +683,28 @@ function cuadro(ms) {
   const ini = GRADOS_INICIO / GRADOS_LLENO;
   const wc = 1 - suave(-1, -ini, x);   // cielo a la izquierda
   const wh = suave(ini, 1, x);         // infierno a la derecha
+
+  // Recorrido por la torre: infierno arriba de la imagen, cielo abajo
+  const zoomObjetivo = modo === "mundos" ? ZOOM_MUNDOS : 1.03;
+  const panObjetivo = modo === "mundos" ? (wh - wc) * (zoomObjetivo - 1) / 2 * 100 : y * 1.2;
+  zoom += (zoomObjetivo - zoom) * .08;
+  pan += (panObjetivo - pan) * .1;
+
   const s = escenario.style;
   s.setProperty("--t", x.toFixed(4));
   s.setProperty("--ty", y.toFixed(4));
   s.setProperty("--wc", wc.toFixed(4));
   s.setProperty("--wh", wh.toFixed(4));
-  s.setProperty("--tinta", modo === "mundos" ? suave(.35, .9, wc).toFixed(4) : 0);
+  s.setProperty("--wp", Math.max(0, 1 - wc - wh).toFixed(4));
+  s.setProperty("--zoom", zoom.toFixed(4));
+  s.setProperty("--pan", pan.toFixed(3));
   s.setProperty("--brillo", Math.min(1, Math.abs(x) * 1.3 + Math.abs(y) * .5).toFixed(3));
 
   const mundo = wc > .5 ? "cielo" : wh > .5 ? "infierno" : "purgatorio";
   if (mundo !== mundoActual) {
     mundoActual = mundo;
     document.querySelectorAll(".medidor b").forEach((b) => b.classList.toggle("activo", b.dataset.mundo === mundo));
-    if (modo === "mundos" && navigator.vibrate) { try { navigator.vibrate(12); } catch {} }
+    if (modo === "mundos" && conSensor && navigator.vibrate) { try { navigator.vibrate(12); } catch {} }
   }
   requestAnimationFrame(cuadro);
 }
@@ -569,8 +715,13 @@ requestAnimationFrame(cuadro);
 const depurar = params.has("depurar") ? Object.assign(document.createElement("div"), { className: "depurar" }) : null;
 if (depurar) document.body.append(depurar);
 
-$("#abrir").addEventListener("click", async () => {
+$("#entrada").addEventListener("submit", async (e) => {
+  e.preventDefault();
   const pedido = pedirSensor();               // se llama dentro del toque (requisito de iPhone)
+  let n = leerNombre();
+  if (!n) { n = campo.value.trim().replace(/\s+/g, " ").slice(0, 30); if (n) guardarNombre(n); }
+  ponerInvitado(n);
+  campo.blur();
   document.body.classList.add("abierta");
   escenario.classList.add("abierta");
   const ok = await pedido;
